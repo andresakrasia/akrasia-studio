@@ -1,11 +1,12 @@
 import { dashboardRoute, dashboardJson, dashResponse, dashboardList, sbPatch, sbRpc, oneDashboardRow, requireDashboardId, dashboardId, DashboardInputError, DashboardStorageError } from '../../../lib/dashboard';
 import { bookingsByVisitor, journeysByLead, chatLeadExpiry } from '../../../lib/lead-links';
 import { readRetentionConfig, RETENTION_DEFAULTS } from '../../../lib/privacy-retention';
+import { serverEnv } from '../../../lib/server-env';
 
 const STATUSES = ['new','hot','contacted','qualified','lost'];
 const MANUAL_FIELDS: Record<string, number> = { name: 150, company: 150, email: 254, phone: 40, project_type: 80, summary: 8000, origin: 80 };
 function profileDays(): number {
-  try { return readRetentionConfig(import.meta.env).profileDays; } catch { return RETENTION_DEFAULTS.profileDays; }
+  try { return readRetentionConfig(serverEnv()).profileDays; } catch { return RETENTION_DEFAULTS.profileDays; }
 }
 
 export const GET = dashboardRoute(async ({ request }) => {

@@ -4,9 +4,9 @@ Estado del repositorio a 2 de octubre de 2026. El [estado central](ESTADO_PRODUC
 
 ## Versiones y destino
 
-Node 24 se declara en `.nvmrc` y `package.json`. Astro 7.3.5, el adaptador Vercel 11.0.11 y la integración React 7.0.0 quedan fijados; React conserva la versión 18.3.1. Tailwind 3 usa PostCSS y Autoprefixer. El archivo de configuración de Tailwind contiene JavaScript válido; se han corregido también las referencias inexistentes del chat y los errores de tipos afectados.
+Node 24 se declara en `.nvmrc` y `package.json`. Astro 7.4.14, el adaptador Node 11.1.15 (desde el 6 de diciembre de 2026, ver [Despliegue en Railway](DESPLIEGUE_RAILWAY.md)) y la integración React 7.0.0 quedan fijados; React conserva la versión 18.3.1. Tailwind 3 usa PostCSS y Autoprefixer. El archivo de configuración de Tailwind contiene JavaScript válido; se han corregido también las referencias inexistentes del chat y los errores de tipos afectados.
 
-El build aislado verifica el artefacto real de Vercel: `nodejs24.x`, duración máxima de 60 segundos y soporte de streaming. No basta con que el Node instalado localmente sea reciente. Sharp se ha ejecutado en Windows; sus binarios Linux y los límites efectivos del alojamiento necesitan la ejecución de CI y staging.
+El build aislado verifica el artefacto real del servidor Node autónomo: entrada `dist/server/entry.mjs`, estáticos del cliente y comando de arranque con Node 24. No basta con que el Node instalado localmente sea reciente. Sharp se ha ejecutado en Windows; sus binarios Linux y los límites efectivos del alojamiento necesitan la ejecución de CI y staging.
 
 El salto de versión conserva los controles administrativos, de chat, publicación y privacidad. Se han ajustado los lanzadores de pruebas a la entrada actual de Astro. `package-lock.json` acompaña las versiones; usar `npm ci` en un checkout limpio con Node 24.
 

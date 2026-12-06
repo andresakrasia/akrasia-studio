@@ -5,11 +5,12 @@ import {chatLifecycleStore,lifecycleRpc,requireContextVersion,isContextVersion} 
 import {chatRequestHash} from './chat-operations';
 import {isVisitorUuid} from './visitor-data';
 import type {ChatEffectsInput} from './chat-handler';
+import { serverEnv } from './server-env';
 export type {ChatEffectsInput} from './chat-handler';
 /** A server-owned turn/profile/outbox commit; no provider or detached effects. */
 export async function saveChatEffects(input:ChatEffectsInput):Promise<void> {
  const {visitorId,messages,response,signal}=input;signal.throwIfAborted();
- const config=input.config||readChatConfig(import.meta.env,import.meta.env.PROD,false);const expiresAt=input.sessionExpiresAt??Math.floor(Date.now()/1000)+config.sessionSeconds;
+ const config=input.config||readChatConfig(serverEnv(),import.meta.env.PROD,false);const expiresAt=input.sessionExpiresAt??Math.floor(Date.now()/1000)+config.sessionSeconds;
  const version=input.contextVersion??0;const language=input.language||'es';
  const assertAlive=()=>{signal.throwIfAborted();if(input.deadlineAt!==undefined&&performance.now()>=input.deadlineAt)throw new ChatFailure('chat_timeout',504,5);};
  if(!isContextVersion(version))throw new ChatFailure('invalid_request',400);

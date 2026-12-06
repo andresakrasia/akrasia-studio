@@ -1,6 +1,7 @@
 import { ChatFailure, type ChatConfig } from './chat-security';
 import { sbFetch, isVisitorUuid } from './supabase';
 import { readRetentionConfig } from './privacy-retention';
+import { serverEnv } from './server-env';
 export { isVisitorUuid, requireOwnedConversation, requireOwnedLead } from './supabase';
 
 export interface VisitorMessage { role: 'user' | 'assistant'; content: string }
@@ -29,7 +30,7 @@ function boundedText(value: unknown, maxChars: number, maxBytes: number): string
 export async function loadVisitorData({ visitorId, config, signal }: VisitorDataInput): Promise<VisitorHistory> {
   if (!isVisitorUuid(visitorId)) throw new ChatFailure('invalid_reference', 403);
   const deadline = AbortSignal.any([signal, AbortSignal.timeout(config.storeTimeoutMs)]);
-  const retention = readRetentionConfig(import.meta.env);
+  const retention = readRetentionConfig(serverEnv());
   const chatCutoff = new Date(Date.now() - retention.chatDays * 86400000).toISOString();
   const profileCutoff = new Date(Date.now() - retention.profileDays * 86400000).toISOString();
   const conversations = await sbFetch('conversations', { method: 'GET', strict: true, signal: deadline,

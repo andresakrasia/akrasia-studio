@@ -43,7 +43,7 @@ console.log(respuesta.status, await respuesta.json());
 
 No copiar cookies, tokens ni claves a URLs, tickets, capturas o repositorios. Una consulta anónima debe devolver 401, sin revelar qué integración falta.
 
-El endpoint registra solo uno de tres eventos controlados, estado HTTP y duración: `authenticated_health_check`, `configuration_invalid`, `health_auth_unavailable`. No vuelca request, cabeceras, payload, URL ni excepción. Consultar los [logs de ejecución de Vercel](https://vercel.com/docs/logs/runtime) y restringir su acceso y conservación. El repositorio no crea cuentas de monitorización, alertas ni destinatarios de aviso.
+El endpoint registra solo uno de tres eventos controlados, estado HTTP y duración: `authenticated_health_check`, `configuration_invalid`, `health_auth_unavailable`. No vuelca request, cabeceras, payload, URL ni excepción. Consultar los registros del servicio en Railway y restringir su acceso y conservación. El repositorio no crea cuentas de monitorización, alertas ni destinatarios de aviso.
 
 Antes del lanzamiento, acordar quién revisa estos errores, la cola `failed`/`uncertain`/`disabled`, fallos de captación y consumo de IA. Activar alertas cuando se defina el canal autorizado y su umbral; no usar el texto completo del chat ni contactos personales como contexto del error. Un registro `queued` acredita aceptación en cola, y `accepted` aceptación del proveedor; la entrega efectiva necesita la evidencia o webhooks firmados correspondientes. Véase [Reservas e integraciones](RESERVAS_E_INTEGRACIONES.md).
 

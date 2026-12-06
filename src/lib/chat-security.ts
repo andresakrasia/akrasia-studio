@@ -137,12 +137,19 @@ function normalizedIp(value: string): string | null {
   return value;
 }
 
-export function resolveChatIp(request: Request, config: ChatConfig, clientAddress?: string): string {
-  // A header alone never establishes trust. Only the actual Vercel runtime may use
-  // its platform-owned header; no XFF/Forwarded/client-supplied fallback in production.
-  if (process.env.VERCEL === '1') return normalizedIp(request.headers.get('x-vercel-forwarded-for') || '') || 'unknown';
-  if (!config.production) return normalizedIp(clientAddress || '') || 'unknown';
+// Railway inyecta estos identificadores en cada servicio desplegado. Una cabecera
+// por sí sola nunca establece confianza: solo en ese runtime se acepta X-Real-IP,
+// que fija su proxy público. Sin XFF/Forwarded ni datos del cliente en producción.
+const onRailway = (): boolean => Boolean(process.env.RAILWAY_ENVIRONMENT_ID && process.env.RAILWAY_SERVICE_ID);
+
+export function resolveClientIp(request: Request, production: boolean, clientAddress?: string): string {
+  if (onRailway()) return normalizedIp(request.headers.get('x-real-ip') || '') || 'unknown';
+  if (!production) return normalizedIp(clientAddress || '') || 'unknown';
   return 'unknown';
+}
+
+export function resolveChatIp(request: Request, config: ChatConfig, clientAddress?: string): string {
+  return resolveClientIp(request, config.production, clientAddress);
 }
 
 export function quotaKey(kind: 'session' | 'ip', value: string): string {

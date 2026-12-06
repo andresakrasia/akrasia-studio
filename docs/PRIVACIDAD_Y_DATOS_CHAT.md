@@ -27,7 +27,7 @@ La información y los controles se diseñan atendiendo al [RGPD, especialmente a
 
 El SDK configura `~deepseek/deepseek-v4-flash-latest` mediante OpenRouter, con fallbacks desactivados. Esto no identifica un proveedor concreto de inferencia ni acredita región, ausencia de entrenamiento, ZDR, contrato o plazos. [La política oficial de OpenRouter](https://openrouter.ai/privacy) explica diferencias entre proveedores; corresponde confirmar el routing/contrato efectivo. Las integraciones se contrastan también con información oficial de [Supabase](https://supabase.com/privacy), [Resend](https://resend.com/legal/privacy-policy), [Telegram](https://telegram.org/privacy/eu), [Google](https://policies.google.com/privacy?hl=es) y [Vimeo](https://vimeo.com/legal/privacy). No se han inspeccionado las cuentas ni se trasladan sus políticas genéricas como condiciones pactadas de esta instalación.
 
-La configuración apunta a Vercel. Sus registros de plataforma, CDN, backups y restauraciones requieren inventario y política propios. El botón del chat no elimina esos registros ni copias del proveedor. Un envío a IA o notificación aceptado antes del borrado no puede deshacerse mediante esta acción.
+La configuración apunta a Railway. Sus registros de plataforma, CDN, backups y restauraciones requieren inventario y política propios. El botón del chat no elimina esos registros ni copias del proveedor. Un envío a IA o notificación aceptado antes del borrado no puede deshacerse mediante esta acción.
 
 ## Consentimiento y cargas externas
 
@@ -94,8 +94,8 @@ Procedimiento previsto, **no ejecutado**:
 
 1. Revisar y respaldar esquema; aplicar v13 primero en una base de staging con datos ficticios después de v10–v12 y ejecutar las pruebas SQL. Comprobar reaplicación, privilegios anon/authenticated/service_role, FK, propietarios y comportamiento concurrente real.
 2. Documentar la justificación de los plazos confirmados, configurar secretos/variables en la plataforma y completar bases jurídicas/contratos/políticas externas. Definir fechas de reservas finalizadas o canceladas atendiendo a su finalidad y obligaciones concretas; no asignarlas masivamente sin revisión.
-3. Programar un job operativo del proyecto que realice **POST** autenticado al endpoint, desde una tarea de servidor o CI con secreto protegido. La llamada debe tener un timeout y registrar solo contadores/estado. Debe omitir `Origin`, `Cookie` y parámetros de URL, que el endpoint rechaza. El GET automático de un Vercel Cron no ejecuta este POST: usar un runner que soporte POST o adaptar un wrapper autenticado tras revisión. No poner el Bearer en la URL ni logs.
-4. Empezar con batch 100; repetir un número máximo de batches acotado si hay backlog, controlar el tiempo total, y alertar si falla o crece la cola. Una ejecución diaria es una propuesta a evaluar según tráfico/plazo; no hay programación creada por este trabajo.
+3. Programar un job operativo del proyecto que realice **POST** autenticado al endpoint, desde una tarea de servidor o CI con secreto protegido. La llamada debe tener un timeout y registrar solo contadores/estado. Debe omitir `Origin`, `Cookie` y parámetros de URL, que el endpoint rechaza. El flujo `.github/workflows/retention.yml` realiza ese POST una vez al día cuando existen la variable `AKRASIA_APP_URL` y el secreto `RETENTION_CRON_SECRET`. No poner el Bearer en la URL ni logs.
+4. Empezar con batch 100; repetir un número máximo de batches acotado si hay backlog, controlar el tiempo total, y alertar si falla o crece la cola. Una ejecución diaria es una propuesta a evaluar según tráfico/plazo; la programación diaria queda preparada e inactiva hasta configurar el secreto.
 5. Verificar reglas reales de backups, expiración, restauración y procesado de solicitudes a proveedores. Una restauración debe reaplicar las supresiones pendientes antes de dar acceso a datos; fijar un procedimiento para este caso.
 
 ## Verificación y límites

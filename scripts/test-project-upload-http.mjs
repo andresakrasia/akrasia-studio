@@ -156,10 +156,12 @@ try {
       [{ ...authorized, requestOrigin: 'https://untrusted.example.invalid' }, 403], [{ ...authorized, requestOrigin: null }, 403]]) {
       const result = await sendChunked(legitimateBody, options);
       equal(result.status, status);
-      if (Object.hasOwn(options, 'requestOrigin') && options.requestOrigin !== origin) {
+      if (options.requestOrigin && options.requestOrigin !== origin) {
         // Astro 7's built-in origin guard precedes application middleware for
         // form-like requests. Keep that protection enabled and verify its
         // generic response instead of attributing it to our JSON handler.
+        // Since Astro 7.4 a request with no Origin and no Sec-Fetch-Site reaches
+        // the application, whose own guard answers with the private JSON 403.
         equal(result.text, 'Cross-site POST form submissions are forbidden');
         equal(result.sentContentLength, undefined);
         equal(result.transferEncoding, 'chunked');
