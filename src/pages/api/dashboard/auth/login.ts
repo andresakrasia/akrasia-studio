@@ -4,12 +4,13 @@ import {
   DASHBOARD_SESSION_SECONDS, hasDashboardOrigin, verifyDashboardPassword,
 } from '../../../../lib/dashboard-auth';
 import { dashError, dashResponse } from '../../../../lib/dashboard';
+import { resolveClientIp } from '../../../../lib/chat-security';
 
 export const POST: APIRoute = async (context) => {
   const { request, cookies } = context;
   try {
     if (!hasDashboardOrigin(request)) return dashError('Invalid request origin', 403);
-    const limit = await consumeDashboardLoginAttempt(context.clientAddress);
+    const limit = await consumeDashboardLoginAttempt(resolveClientIp(request, import.meta.env.PROD, context.clientAddress));
     if (!limit.allowed) {
       return new Response(JSON.stringify({ error: 'Demasiados intentos. Espera antes de volver a acceder.' }), {
         status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': String(limit.retryAfter) },

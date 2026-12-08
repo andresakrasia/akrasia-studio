@@ -1,10 +1,11 @@
 ---
+import { serverEnv } from '../lib/server-env';
 import LegalPage from '../components/LegalPage.astro';
 import { PRIVACY_NOTICE as notice, PRIVACY_SOURCES as sources, publicChatSessionSeconds, durationLabel } from '../lib/privacy-notice';
 import { readRetentionConfig, type RetentionConfig } from '../lib/privacy-retention';
 let retention: RetentionConfig | null = null;
-try { retention = readRetentionConfig(import.meta.env); } catch { /* Keep information and contact available when configuration is invalid. */ }
-const chatDuration = durationLabel(publicChatSessionSeconds(import.meta.env));
+try { retention = readRetentionConfig(serverEnv()); } catch { /* Keep information and contact available when configuration is invalid. */ }
+const chatDuration = durationLabel(publicChatSessionSeconds(serverEnv()));
 const days = (value: number | undefined) => value === undefined ? 'Configuración no disponible: consulta al responsable' : `${value} días`;
 ---
 

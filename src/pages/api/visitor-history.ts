@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { ChatFailure, chatSession, clearChatCookie, readChatStorageConfig } from '../../lib/chat-security';
 import { emptyVisitorHistory, loadVisitorData } from '../../lib/visitor-data';
 import { chatLifecycleStore, chatCsrfToken, createChatEraseHandler, requireContextVersion } from '../../lib/chat-lifecycle';
+import { serverEnv } from '../../lib/server-env';
 
 function historyResponse(data: unknown, status = 200, cookie?: string): Response {
   const headers = new Headers({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store, private',
@@ -12,7 +13,7 @@ function historyResponse(data: unknown, status = 200, cookie?: string): Response
 
 export const GET: APIRoute = async ({ request }) => {
   let config;
-  try { config = readChatStorageConfig(import.meta.env, import.meta.env.PROD); }
+  try { config = readChatStorageConfig(serverEnv(), import.meta.env.PROD); }
   catch { return historyResponse({ error: 'chat_unavailable' }, 503); }
   let cookie: string | undefined;
   try {
@@ -33,5 +34,5 @@ export const GET: APIRoute = async ({ request }) => {
   }
 };
 
-const eraseHandler = createChatEraseHandler({ config: () => readChatStorageConfig(import.meta.env, import.meta.env.PROD) });
+const eraseHandler = createChatEraseHandler({ config: () => readChatStorageConfig(serverEnv(), import.meta.env.PROD) });
 export const DELETE: APIRoute = context => eraseHandler({ request: context.request });

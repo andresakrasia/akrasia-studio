@@ -1,0 +1,62 @@
+name: Limpieza de datos caducados
+# Inactivo hasta que existan la variable AKRASIA_APP_URL y el secreto RETENTION_CRON_SECRET
+# (el mismo valor que la variable del servicio). Aplica los plazos de conservación
+# configurados en el servidor; este flujo no decide qué se borra.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: akrasia-retention
+  cancel-in-progress: false
+jobs:
+  retention:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ejecutar limpieza privada
+        env:
+          AKRASIA_APP_URL: ${{ vars.AKRASIA_APP_URL }}
+          RETENTION_CRON_SECRET: ${{ secrets.RETENTION_CRON_SECRET }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.error, urllib.parse, urllib.request
+          origin = os.environ.get('AKRASIA_APP_URL', '').rstrip('/')
+          secret = os.environ.get('RETENTION_CRON_SECRET', '')
+          if not origin or not secret:
+              print('::notice::Limpieza pendiente de configurar: variable de URL y secreto de conservación.')
+              raise SystemExit(0)
+          url = urllib.parse.urlsplit(origin)
+          if (url.scheme != 'https' or not url.hostname or url.username or url.password or url.path or url.query or url.fragment
+                  or re.search(r'\s', origin) or not re.fullmatch(r'[a-fA-F0-9]{64,128}', secret)):
+              print('::error::Configuración de la limpieza inválida.')
+              raise SystemExit(1)
+          request = urllib.request.Request(origin + '/api/maintenance/retention', method='POST',
+              headers={'Authorization': 'Bearer ' + secret})
+          # Never follow a redirect with the private Authorization header.
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          try:
+              with opener.open(request, timeout=120) as response:
+                  raw = response.read(16385)
+                  if len(raw) > 16384:
+                      raise ValueError()
+                  result = json.loads(raw)
+              counts = result.get('counts') if isinstance(result, dict) else None
+              if (not isinstance(counts, dict) or type(result.get('deferred')) is not bool
+                      or any(type(value) is not int or value < 0 for value in counts.values())):
+                  raise ValueError()
+              state = 'aplazada (otra ejecución en curso)' if result['deferred'] else 'completada'
+              print('Limpieza ' + state + ': ' + (', '.join(key + '=' + str(counts[key]) for key in sorted(counts)) or 'sin recuentos'))
+          except urllib.error.HTTPError as error:
+              print('::error::La limpieza respondió con estado HTTP ' + str(error.code) + '.')
+              raise SystemExit(1)
+          except Exception:
+              print('::error::No se pudo verificar el resultado de la limpieza.')
+              raise SystemExit(1)
+          PY

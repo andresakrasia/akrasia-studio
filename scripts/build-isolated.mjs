@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdtemp, rm, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -22,17 +23,22 @@ const child = spawn(process.execPath, ['--import', pathToFileURL(path.join(root,
 const code = await new Promise(resolve => child.once('exit', value => resolve(value ?? 1)));
 if (!path.resolve(emptyEnvDir).startsWith(`${path.resolve(tmpdir())}${path.sep}`)) throw new Error('Unexpected temporary environment directory');
 await rm(emptyEnvDir, { recursive: true, force: true });
+// Contrato del artefacto de producción: servidor Node autónomo (Railway ejecuta
+// `npm start` -> dist/server/entry.mjs) y estáticos servidos por el mismo proceso.
+const builtEntry = code === 0 && existsSync(path.join(isolatedOutput, 'dist/server/entry.mjs'));
+const builtClient = code === 0 && existsSync(path.join(isolatedOutput, 'dist/client'));
 if (!path.resolve(isolatedOutput).startsWith(path.resolve(outputRoot) + path.sep)) throw new Error('Unexpected isolated output directory');
 await rm(isolatedOutput, { recursive: true, force: true });
 if (code === 0) {
-  const runtime = JSON.parse(await readFile(path.join(root, '.vercel/output/functions/_render.func/.vc-config.json'), 'utf8'));
-  if (runtime.runtime !== 'nodejs24.x' || runtime.maxDuration !== 60 || runtime.supportsResponseStreaming !== true) {
-    throw new Error('Built Vercel runtime/duration/streaming contract differs from production configuration');
+  const manifest = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+  if (!builtEntry || !builtClient || manifest.scripts.start !== 'node scripts/start-production.mjs' || manifest.engines.node !== '24.x') {
+    throw new Error('Built Node standalone contract differs from production configuration');
   }
   await mkdir(path.join(root, 'docs/evidence'), { recursive: true });
   await writeFile(path.join(root, 'docs/evidence/runtime-local.json'), JSON.stringify({
-    node: process.versions.node, scope: 'Isolated local build; no deployment or configured production credentials.', ...runtime,
+    node: process.versions.node, scope: 'Isolated local build; no deployment or configured production credentials.',
+    adapter: '@astrojs/node', mode: 'standalone', entry: 'dist/server/entry.mjs', start: manifest.scripts.start, engines: manifest.engines.node,
   }, null, 2));
-  console.log('PASS built Vercel contract: Node 24, 60 seconds, streaming enabled.');
+  console.log('PASS built Node standalone contract: server entry, static client and Node 24 start command.');
 }
 process.exitCode = code;

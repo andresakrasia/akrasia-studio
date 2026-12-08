@@ -17,8 +17,8 @@ const applications = [];
 const warnings = [];
 const originalWarn = console.warn;
 const originalError = console.error;
-const originalVercel = process.env.VERCEL;
-delete process.env.VERCEL;
+const originalRailway = ['RAILWAY_ENVIRONMENT_ID', 'RAILWAY_SERVICE_ID'].map(key => [key, process.env[key]]);
+for (const [key] of originalRailway) delete process.env[key];
 console.warn = (...values) => warnings.push(values.map(String).join(' '));
 console.error = (...values) => warnings.push(values.map(String).join(' '));
 let groups = 0;
@@ -518,22 +518,29 @@ try {
     equal(fixture.leases.size, 1);
   });
 
-  await group('IP attribution trusts platform headers only in Vercel and uses stable IPv4/IPv6 buckets', async () => {
+  await group('IP attribution trusts the platform header only on Railway and uses stable IPv4/IPv6 buckets', async () => {
     const config = app.security.readChatConfig(app.env);
-    const saved = process.env.VERCEL;
+    const keys = ['RAILWAY_ENVIRONMENT_ID', 'RAILWAY_SERVICE_ID'];
+    const saved = keys.map(key => process.env[key]);
     try {
-      delete process.env.VERCEL;
+      for (const key of keys) delete process.env[key];
       const spoofed = request({ headers: { 'x-forwarded-for': '198.51.100.1', 'x-real-ip': '198.51.100.2', 'x-vercel-forwarded-for': '198.51.100.3' } });
       equal(app.security.resolveChatIp(spoofed, config, '192.0.2.7'), '192.0.2.7');
       equal(app.security.resolveChatIp(spoofed, { ...config, production: true }, '192.0.2.7'), 'unknown');
       equal(app.security.resolveChatIp(spoofed, config, ''), 'unknown');
       equal(app.security.resolveChatIp(spoofed, config, '::ffff:192.0.2.7'), '192.0.2.7');
       equal(app.security.resolveChatIp(spoofed, config, '2001:db8:ab:cd::1'), app.security.resolveChatIp(spoofed, config, '2001:0db8:00ab:00cd::99'));
-      process.env.VERCEL = '1';
-      equal(app.security.resolveChatIp(spoofed, config, '192.0.2.7'), '198.51.100.3');
-      equal(app.security.resolveChatIp(request({ headers: { 'x-vercel-forwarded-for': '198.51.100.3,192.0.2.1' } }), config, '192.0.2.7'), 'unknown');
+      // One identifier alone is not the Railway runtime.
+      process.env.RAILWAY_ENVIRONMENT_ID = 'synthetic-environment';
+      equal(app.security.resolveChatIp(spoofed, { ...config, production: true }, '192.0.2.7'), 'unknown');
+      process.env.RAILWAY_SERVICE_ID = 'synthetic-service';
+      equal(app.security.resolveChatIp(spoofed, config, '192.0.2.7'), '198.51.100.2');
+      equal(app.security.resolveChatIp(spoofed, { ...config, production: true }, '192.0.2.7'), '198.51.100.2');
+      equal(app.security.resolveClientIp(spoofed, true, '192.0.2.7'), '198.51.100.2');
+      equal(app.security.resolveChatIp(request({ headers: { 'x-real-ip': '198.51.100.2,192.0.2.1' } }), config, '192.0.2.7'), 'unknown');
+      equal(app.security.resolveChatIp(request({ headers: { 'x-forwarded-for': '198.51.100.1' } }), config, '192.0.2.7'), 'unknown');
       equal(app.security.resolveChatIp(request(), config, '192.0.2.7'), 'unknown');
-    } finally { if (saved === undefined) delete process.env.VERCEL; else process.env.VERCEL = saved; }
+    } finally { keys.forEach((key, index) => { if (saved[index] === undefined) delete process.env[key]; else process.env[key] = saved[index]; }); }
   });
 
   await group('Configuration rejects unsafe origins, keys, bounds and leases shorter than provider lifetime', async () => {
@@ -824,6 +831,6 @@ try {
   console.error = originalError;
   await Promise.all(applications.map(application => application.close()));
   network.restore();
-  if (originalVercel === undefined) delete process.env.VERCEL; else process.env.VERCEL = originalVercel;
+  for (const [key, value] of originalRailway) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
   await fixture.close();
 }

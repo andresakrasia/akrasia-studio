@@ -229,9 +229,9 @@ Si visitor da email o telefono → lead confirmado
 | Tarea | Prioridad | Descripcion |
 |-------|-----------|-------------|
 | Ejecutar migraciones SQL | URGENTE | `migration-v3.sql` y `migration-v4.sql` en Supabase SQL Editor |
-| Conectar Vercel | ALTA | Repo Git → Vercel. Deploy automatico por push |
-| Variables de entorno | ALTA | Todas las env vars en Vercel dashboard |
-| DNS akrasia.studio | ALTA | Apuntar a Vercel + SSL automatico |
+| Conectar Railway | ALTA | Repo Git → Railway. Deploy automatico por push. Ver `DESPLIEGUE_RAILWAY.md` |
+| Variables de entorno | ALTA | Todas las env vars en el servicio de Railway, antes de compilar |
+| DNS akrasia.studio | ALTA | Delegar DNS en Cloudflare y apuntar a Railway + SSL automatico |
 | Testeo end-to-end | ALTA | Flujo completo: chat → lead → dashboard → email |
 | Lighthouse audit | MEDIA | Performance > 90, lazy load imagenes |
 

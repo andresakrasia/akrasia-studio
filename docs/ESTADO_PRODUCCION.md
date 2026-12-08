@@ -2,6 +2,8 @@
 
 Actualizado el 4 de octubre de 2026. Las correcciones del repositorio se han implementado y comprobado localmente dentro de los alcances indicados. La activación en producción conserva validaciones pendientes de plataforma, servicios y operación. No se ha desplegado ni modificado datos remotos.
 
+**Actualización del 6 de diciembre de 2026:** el destino de despliegue pasa de Vercel a Railway. Los cambios, los pasos y las validaciones pendientes están en [Despliegue en Railway](DESPLIEGUE_RAILWAY.md); las menciones a Vercel de este índice y de las guías enlazadas son anteriores a ese cambio.
+
 El [informe de auditoría](AUDITORIA_PRODUCCION_2026-10-02.md) conserva el diagnóstico y su evolución. Las guías iniciales incluyen resultados históricos; este índice y la evidencia más reciente actualizan el estado local de Node y PostgreSQL.
 
 ## Evidencia actual

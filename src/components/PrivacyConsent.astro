@@ -1,8 +1,9 @@
 ---
+import { serverEnv } from '../lib/server-env';
 import { pageLang } from '../lib/public-ui';
 import { analyticsDestination, analyticsOptionsFromEnv } from '../lib/analytics';
 const english = !['/privacidad', '/aviso-legal', '/cookies'].includes(Astro.url.pathname) && pageLang(Astro.url) === 'en';
-const analyticsOptions = analyticsOptionsFromEnv(import.meta.env);
+const analyticsOptions = analyticsOptionsFromEnv(serverEnv());
 const analyticsEnabled = Boolean(analyticsDestination(analyticsOptions));
 ---
 

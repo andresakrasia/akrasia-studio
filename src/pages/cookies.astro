@@ -1,11 +1,12 @@
 ---
+import { serverEnv } from '../lib/server-env';
 import LegalPage from '../components/LegalPage.astro';
 import { PRIVACY_NOTICE as notice, PRIVACY_SOURCES as sources, publicChatSessionSeconds, durationLabel } from '../lib/privacy-notice';
 import { PRIVACY_STORAGE_KEY, PRIVACY_TTL_MS, PRIVACY_VERSION } from '../lib/privacy-consent';
 import { analyticsDestination, analyticsOptionsFromEnv, ANALYTICS_COOKIE_SECONDS } from '../lib/analytics';
-const chatDuration = durationLabel(publicChatSessionSeconds(import.meta.env));
+const chatDuration = durationLabel(publicChatSessionSeconds(serverEnv()));
 const preferenceDays = PRIVACY_TTL_MS / (24 * 60 * 60 * 1000);
-const destination = analyticsDestination(analyticsOptionsFromEnv(import.meta.env));
+const destination = analyticsDestination(analyticsOptionsFromEnv(serverEnv()));
 const analyticsAvailable = Boolean(destination);
 const analyticsCookieDays = ANALYTICS_COOKIE_SECONDS / (24 * 60 * 60);
 ---

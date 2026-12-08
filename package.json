@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "start": "astro dev",
+    "start": "node scripts/start-production.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
@@ -90,9 +90,9 @@
     "dev:web-test": "node scripts/serve-public-web-test.mjs"
   },
   "dependencies": {
+    "@astrojs/node": "11.1.15",
     "@astrojs/react": "7.0.0",
-    "@astrojs/vercel": "11.0.11",
-    "astro": "7.3.5",
+    "astro": "7.4.14",
     "entities": "^8.1.0",
     "marked": "^18.0.14",
     "openai": "^6.34.0",
@@ -116,12 +116,6 @@
     "vite": "^8.0.13"
   },
   "overrides": {
-    "@vercel/routing-utils": {
-      "path-to-regexp": "6.3.0"
-    },
-    "postcss-selector-parser": "6.1.5",
-    "@vercel/nft": {
-      "glob": "14.0.4"
-    }
+    "postcss-selector-parser": "6.1.5"
   }
 }
